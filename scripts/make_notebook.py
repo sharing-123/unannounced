@@ -49,7 +49,7 @@ for c in np.cumsum(u.coin(days, 1/6, 25, 2), 1) - owed: ax.plot(t, c, color=ICE,
 for c in np.cumsum(u.ledger(days, 1/6, 1/12, 25, 3), 1) - owed: ax.plot(t, c, color=EMBER, lw=.6, alpha=.6)
 ax.set(xlabel="years", ylabel="samples ahead or behind", title="Blue wanders without limit. Amber is pulled back."); plt.show()''')
 md("## The locked test\n\nThe curve comes from 2000 to 2012. Nothing below was used to fit it. The predictions are in `PROTOCOL.md` and the misses are printed with the hits.")
-py('''!python scripts/final_test.py | tail -44
+py('''!python scripts/final_test.py
 t = json.load(open("results/test.json"))
 order = ["ledger 0.25", "stratified", "cap 0.25", "ledger 0.5", "cap 0.5", "ledger 0.75", "cap 0.75", "coin"]
 fig, ax = plt.subplots(figsize=(12, 4.8))
