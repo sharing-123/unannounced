@@ -53,7 +53,10 @@ def test_page_advice_matches_the_package():
 
 def test_formulas_survive_github_markdown():
     import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
     for name in ("README.md", "THEORY.md"):
-        text = (ROOT / name).read_text(encoding="utf8")
+        text = (root / name).read_text(encoding="utf8")
         for f in re.findall(r"\$\$.+?\$\$|\$[^$\n]+\$", text, flags=re.S):
-            assert "*" not in f and "operatorname" not in f, f
+            assert "*" not in f and not re.search(r"\\operatorname|\\tag|\\[^A-Za-z\s]", f), f

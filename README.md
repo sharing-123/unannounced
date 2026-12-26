@@ -58,7 +58,7 @@ Afterwards we asked whether the formula or the curve had failed. With the curve 
 
 Count samples taken minus samples owed and call it the balance. For pollution with daily persistence φ, the variance of the sampling error per day is exactly
 
-$$\sigma^2(\varphi^{-2}-1)\,E[a_t^2]$$
+$$\sigma^2(\varphi^{-2}-1) E[a_t^2]$$
 
 where $a_t$ is the balance with a slow leak. The statistics of a schedule reduce to how far its count strays. A coin strays without limit. The ledger is pulled back, and when pollution is persistent it has the smallest spread of any schedule that respects the floor, including schedules that remember everything. The proof is by dynamic programming, and the test suite confirms it against an exact solver for sixteen combinations of rate and floor, and agrees to five decimals.
 
