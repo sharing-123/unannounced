@@ -202,7 +202,7 @@ export function createWorld(canvas, data, still) {
     cam.sub(look).multiplyScalar(wide).applyAxisAngle(up, turn + (still ? 0 : pt.x * 0.1)); cam.y += still ? 0 : -pt.y * 0.8; cam.add(look)
     camera.position.copy(cam); camera.lookAt(look)
     const side = A.side + (B.side - A.side) * m
-    camera.setViewOffset(W, H, narrow ? 0 : -side * W, narrow ? H * 0.24 : 0, W, H)
+    camera.setViewOffset(W, H, narrow ? 0 : -side * W, narrow ? H * 0.16 : 0, W, H)
     const bal = (from === 'balance' ? 1 - m : 0) + (to === 'balance' && from !== to ? m : 0)
     trail.material.opacity = 0.75 * bal ** 2; zero.material.opacity = 0.3 * bal ** 2; trail.visible = zero.visible = bal > 0.01
     if (!still) haze.rotation.y = time * 0.006

@@ -23,3 +23,20 @@ jobs:
         run: |
           python scripts/final_test.py
           python scripts/check_results.py
+  notebook:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install "numpy==2.0.2" "scipy==1.16.3" "matplotlib==3.10.0" ipykernel nbconvert
+      - name: Run the notebook from an empty folder, as Colab does
+        run: |
+          mkdir /tmp/colab && cp unannounced.ipynb /tmp/colab && cd /tmp/colab
+          jupyter nbconvert --to notebook --execute unannounced.ipynb --output done.ipynb
+          python - <<'EOF'
+          import json
+          nb = json.load(open("done.ipynb"))
+          text = "".join("".join(o.get("text", "")) for c in nb["cells"] for o in c.get("outputs", []))
+          assert "ratio 1.179" in text and "opens True" in text
+          EOF
