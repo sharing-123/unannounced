@@ -13,3 +13,7 @@ second = json.load(open(RES / "second.json"))
 held = [v for r in second for v in r["verdict"].values()]
 print("second test", sum(held), "of", len(held))
 assert (sum(held), len(held)) == (13, 18) and all(r["verdict"]["Q2"] for r in second)
+
+gaps = [v["0.5"]["gap"] for v in json.load(open(RES / "certificate.json"))["curves"].values()]
+print("above the bound", round(100 * min(gaps), 2), round(100 * max(gaps), 2))
+assert 0.007 < min(gaps) and max(gaps) < 0.0405

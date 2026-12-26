@@ -1,5 +1,5 @@
 // Keeps the whole page on the device, so the planner works with no connection.
-const NAME = 'unannounced-5'
+const NAME = 'unannounced-6'
 const FILES = ['./', 'index.html', 'style.css', 'page.js', 'world.js', 'math.js', 'data.json', 'vendor/three.module.min.js',
   ...['EffectComposer', 'RenderPass', 'UnrealBloomPass', 'OutputPass', 'Pass', 'ShaderPass', 'MaskPass'].map(f => `vendor/postprocessing/${f}.js`),
   ...['CopyShader', 'LuminosityHighPassShader', 'OutputShader'].map(f => `vendor/shaders/${f}.js`), 'vendor/environments/RoomEnvironment.js',

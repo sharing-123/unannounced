@@ -42,6 +42,13 @@ for every in (3, 6, 12):
         a, p = u.ledger_balance_law(every, share / every); var = p @ a**2 - (p @ a)**2
         best = u.optimal_ledger_dp(every, share / every, centres=p @ a + np.linspace(-1.5, 1.5, 49))[0]
         print(f"{every:4d} {share:10.2f} {var:11.5f} {best:10.5f} {best - var:11.5f}")''')
+md("## Could a cleverer schedule do better\n\nReal air is not perfectly persistent, so the theorem alone does not settle it. This computes a lower bound on the error of every schedule with the same budget and floor, whatever it remembers.")
+py('''!python scripts/certificate.py | tail -7
+c = json.load(open("results/certificate.json"))["curves"]
+fig, ax = plt.subplots(figsize=(12, 3.4)); v = [100 * c[k]["0.5"]["gap"] for k in c]
+ax.barh(range(len(c)), v, color=EMBER, height=.5); ax.set_yticks(range(len(c)), list(c)); ax.invert_yaxis()
+for i, q in enumerate(v): ax.text(q + .08, i, f"{q:.1f}", va="center")
+ax.axvline(8.0, color=BLOOD, lw=1); ax.set(xlabel="percent above the least error of any schedule", title="Room left for improvement at half floor. The red line is the worst case for any mixture of decays."); plt.show()''')
 md("## The count that comes back\n\nA plain coin and a ledger over ten years with the same budget. Sampling error for a slow pollutant is the spread of these lines.")
 py('''days = 3650; t = np.arange(days) / 365; owed = np.arange(1, days + 1) / 6
 fig, ax = plt.subplots(figsize=(12, 4))

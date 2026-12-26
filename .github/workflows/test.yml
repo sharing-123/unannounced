@@ -21,7 +21,7 @@ jobs:
       - run: pytest -q -n auto
       - name: The locked test gives the published numbers
         run: |
-          python scripts/final_test.py && python scripts/second.py test
+          python scripts/final_test.py && python scripts/second.py test && python scripts/certificate.py
           python scripts/check_results.py
   notebook:
     runs-on: ubuntu-latest

@@ -62,6 +62,8 @@ $$\sigma^2(\varphi^{-2}-1)\,E[a_t^2]$$
 
 where $a_t$ is the balance with a slow leak. The statistics of a schedule reduce to how far its count strays. A coin strays without limit. The ledger is pulled back, and when pollution is persistent it has the smallest spread of any schedule that respects the floor, including schedules that remember everything. The proof is by dynamic programming, and the test suite confirms it against an exact solver for sixteen combinations of rate and floor, and agrees to five decimals.
 
+Real pollution is not perfectly persistent, so we also computed a lower bound on the error of every possible schedule with the same budget and floor. On the seven pollution curves in this work the half floor ledger sits 0.8 to 4.0 percent above that bound. For any correlation that is a mixture of decays it is never more than 8.0 percent above it. There is little left for a cleverer schedule to win.
+
 <p align="center"><img src="assets/balance.webp" width="86%" alt="The balance of the ledger over a year beside the wandering balance of a plain coin"></p>
 
 Someone who knows the rule, the whole record and any forecast built from it hides $V$ dirty days with probability at most $(1-m)^V$. We trained a recurrent network to beat that. On the fifth of days it called safest, the calendar sampled it 0.0 percent of the time and the ledger 8.3 percent, which is the floor. One random day per block, a common compromise, let it hide five days in a row in 89 percent of attempts.
@@ -77,6 +79,8 @@ If the agency reports a mean over two or more sites that now share a calendar, s
 
 If the calendars are already shifted between sites, the answer depends on gaming. With the 1.6 percent reaction in the satellite study, treated as a cut in the pollutant itself, the ledger overtakes the calendar after about 13 pooled site-years when the log leaks and 9 when it stays sealed. With half that reaction it takes 52 and 37. For one site with honest neighbours, keep the calendar.
 
+Prices missed by up to 15 percent in testing, so we asked what that does to the advice. The 13 site-years become 1 or 27. The advice to a state that shares one calendar would turn only if the ledger's error were 2.15 times what we measured.
+
 ## Run it
 
 ```bash
@@ -84,6 +88,7 @@ git clone https://github.com/sharing-123/unannounced && cd unannounced
 pip install -r requirements.txt
 python scripts/evaluate.py dev      # the curve from 2000 to 2012
 python scripts/final_test.py        # the locked test, under a minute
+python scripts/certificate.py       # distance to the best possible schedule
 pytest -q
 ```
 
@@ -103,7 +108,7 @@ or use the planner on the page. It works without a connection after the first vi
 
 No agency has run this. The accuracy figures come from real air and the polluter is a model with a fixed reaction. If the log leaks, a polluter can still clean up on days that are certain to be sampled, and at half floor that keeps 55 percent of the bias the calendar has. Crews would need short notice, a cost that is not counted, and Zou warns that a random list drawn in advance can leak through local government. The leak figures above are there for that reason. The satellite figure is for optical haze and PM2.5 may respond by a different amount. The sites with daily data that make this test possible are not a random draw of all sites.
 
-The idea that random inspection needs a constant hazard and a deadline is due to [Varas, Marinovic and Skrzypacz (2020)](https://doi.org/10.1093/restud/rdaa012), for a different objective. What is new here, as far as a literature search could tell, is the link from sampling error to the balance, the optimality of the ledger with unrestricted memory, and the measured price.
+The idea that random inspection needs a constant hazard and a deadline is due to [Varas, Marinovic and Skrzypacz (2020)](https://doi.org/10.1093/restud/rdaa012), for a different objective. What is new here, as far as a literature search could tell, is the link from sampling error to the balance, the optimality of the ledger with unrestricted memory, the bound on what any other schedule could gain, and the measured price.
 
 ## Data, credit and assistance
 
