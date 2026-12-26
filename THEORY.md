@@ -29,7 +29,7 @@ $$v=\sigma^2\left(\varphi^{-2}-1\right)E[a_t^2]. \tag{2}$$
 
 *Proof.* The rate is $\sigma^2\{E[x_t^2]+2\sum_{k\ge1}\varphi^kE[x_{t-k}x_t]\}$. Since $a_t=\sum_{k\ge1}\varphi^kx_{t-k}$, this is $\sigma^2E[x_t^2+2x_ta_t]=\sigma^2E[(a_t+x_t)^2-a_t^2]$. The first square equals $a_{t+1}^2/\varphi^2$, and stationarity gives $E[a_{t+1}^2]=E[a_t^2]$. $\square$
 
-A pollutant whose correlation is a mixture $\sum_jw_j\varphi_j^k$ gives the same mixture of terms. As $\varphi\to1$ with $\sigma^2(1-\varphi^2)=s^2$ held fixed, pollution becomes a random walk with daily steps of variance $s^2$, the balance stops leaking, and $v\to s^2\operatorname{Var}(a)$. For a slowly varying pollutant, the statistical error of a schedule is the wobble of its sample count around the count it owes.
+A pollutant whose correlation is a mixture $\sum_jw_j\varphi_j^k$ gives the same mixture of terms. As $\varphi\to1$ with $\sigma^2(1-\varphi^2)=s^2$ held fixed, pollution becomes a random walk with daily steps of variance $s^2$, the balance stops leaking, and $v\to s^2\mathrm{Var}(a)$. For a slowly varying pollutant, the statistical error of a schedule is the wobble of its sample count around the count it owes.
 
 ## 2. The ledger is optimal when pollution is persistent
 
@@ -39,7 +39,7 @@ With $r=1/q$ this has a plain reading. The old calendar day becomes a deadline. 
 
 **Theorem 2.** Let $r=1/q$. Among all schedules satisfying (1), with any dependence on the past, the ledger minimises the long run variance of the balance.
 
-*Proof.* Fix a constant $c$ and minimise the average of $(N_t-rt-c)^2$. The state is the day and the integer $N_{t}$. Work backwards from a finite horizon. Let $V$ be the value after today's decision, including today's cost, as a function of the integer count, and suppose it is convex. A schedule may use any chance between $m$ and 1, and the value is linear in that chance, so an end point is always best. The value before the decision is $mV(n+1)+(1-m)\min\{V(n),V(n+1)\}$. The minimum is the infimal convolution of an integer convex function with the interval $\{0,1\}$, which is integer convex, so the sum is convex, and adding the convex cost of the previous day preserves this. Convexity makes $V(n+1)-V(n)$ nondecreasing, so skipping the sample is optimal exactly when $n$ exceeds a boundary $b_t$. The cost is coercive in the count and the problem repeats every $q$ days with the count shifted by one, so a long run optimal policy exists with $b_{t+q}=b_t+1$. The count never falls, so only the running maximum of $b_t$ matters. That maximum is nondecreasing and gains exactly one in each $q$ days, hence it jumps once per cycle, and a boundary that jumps once per cycle is a ledger started on some day of the cycle. All starting days have the same variance. Finally $\operatorname{Var}(a)=\min_cE(a-c)^2$. $\square$
+*Proof.* Fix a constant $c$ and minimise the average of $(N_t-rt-c)^2$. The state is the day and the integer $N_{t}$. Work backwards from a finite horizon. Let $V$ be the value after today's decision, including today's cost, as a function of the integer count, and suppose it is convex. A schedule may use any chance between $m$ and 1, and the value is linear in that chance, so an end point is always best. The value before the decision is $mV(n+1)+(1-m)\min\{V(n),V(n+1)\}$. The minimum is the infimal convolution of an integer convex function with the interval $\{0,1\}$, which is integer convex, so the sum is convex, and adding the convex cost of the previous day preserves this. Convexity makes $V(n+1)-V(n)$ nondecreasing, so skipping the sample is optimal exactly when $n$ exceeds a boundary $b_t$. The cost is coercive in the count and the problem repeats every $q$ days with the count shifted by one, so a long run optimal policy exists with $b_{t+q}=b_t+1$. The count never falls, so only the running maximum of $b_t$ matters. That maximum is nondecreasing and gains exactly one in each $q$ days, hence it jumps once per cycle, and a boundary that jumps once per cycle is a ledger started on some day of the cycle. All starting days have the same variance. Finally $\mathrm{Var}(a)=\min_cE(a-c)^2$. $\square$
 
 `tests/test_core.py` solves the control problem by value iteration and compares it with the exact stationary law of the ledger for $q\in\{2,3,6,12\}$ and four floors. The two agree to five decimals in all sixteen cases.
 
@@ -51,9 +51,9 @@ Some field offices will not keep a running count. Suppose the chance of sampling
 
 **Theorem 3.** Among such schedules with rate $r$ and floor $m$, flipping the coin until a cap of $K$ days and then sampling for certain minimises the asymptotic variance of the sampled mean for every convex correlation function $\rho$. The cap follows from $\sum_{k<K}(1-m)^k+p(1-m)^K=1/r$, where $p$ is the chance of allowing one more day.
 
-*Proof.* Let $T$ be the gap, with survival $S(k)=P(T>k)$. The rate fixes $\sum_kS(k)=1/r$ and the floor gives $S(k)\le(1-m)^k$. The capped coin has survival $S^*$ equal to the upper limit until the total is spent. Hence $\sum_{k<n}S^*(k)\ge\sum_{k<n}S(k)$ for all $n$, and with equal totals $\sum_{k\ge n}S^*(k)\le\sum_{k\ge n}S(k)$. This is the stop loss order, and with equal means it is the convex order, $T^*\le_{cx}T$. Convex order survives sums of independent gaps, so $E\rho(T_1^*+\dots+T_j^*)\le E\rho(T_1+\dots+T_j)$ for convex $\rho$. The variance of the sampled mean is $\frac{\sigma^2}{n}\{1+2\sum_jE\rho(T_1+\dots+T_j)\}$ to leading order. $\square$
+*Proof.* Let $T$ be the gap, with survival $S(k)=P(T>k)$. The rate fixes $\sum_kS(k)=1/r$ and the floor gives $S(k)\le(1-m)^k$. The capped coin has survival $S^\ast$ equal to the upper limit until the total is spent. Hence $\sum_{k<n}S^\ast (k)\ge\sum_{k<n}S(k)$ for all $n$, and with equal totals $\sum_{k\ge n}S^\ast (k)\le\sum_{k\ge n}S(k)$. This is the stop loss order, and with equal means it is the convex order, $T^\ast \le_{cx}T$. Convex order survives sums of independent gaps, so $E\rho(T_1^\ast +\dots+T_j^\ast )\le E\rho(T_1+\dots+T_j)$ for convex $\rho$. The variance of the sampled mean is $\frac{\sigma^2}{n}\{1+2\sum_jE\rho(T_1+\dots+T_j)\}$ to leading order. $\square$
 
-For $\rho(k)=\varphi^k$ the braces reduce to a closed form with $G=E[\varphi^{T^*}]$.
+For $\rho(k)=\varphi^k$ the braces reduce to a closed form with $G=E[\varphi^{T^\ast}]$.
 
 $$1+2\sum_{j\ge1}G^j=\frac{1+G}{1-G}. \tag{3}$$
 
@@ -87,13 +87,13 @@ $$S>\frac{M(m)-M(0)}{\beta(0)^2-\beta(m)^2}. \tag{6}$$
 
 Theorem 2 is exact for persistent pollution. Real pollution also has a fast part, and there the ledger need not be optimal. The question is how much a better schedule could gain.
 
-**Theorem 5.** Let $\rho(k)=\sum_jw_j\varphi_j^k$ with $w_j\ge0$. Write $v_j(\pi)$ for the error rate (2) of a schedule $\pi$ at persistence $\varphi_j$ and $v_j^*$ for its least value over all schedules with rate $r$ and floor $m$. Then every such schedule has error rate at least $\sum_jw_jv_j^*$, and the ledger $L$ satisfies
+**Theorem 5.** Let $\rho(k)=\sum_jw_j\varphi_j^k$ with $w_j\ge0$. Write $v_j(\pi)$ for the error rate (2) of a schedule $\pi$ at persistence $\varphi_j$ and $v_j^\ast$ for its least value over all schedules with rate $r$ and floor $m$. Then every such schedule has error rate at least $\sum_jw_jv_j^\ast$, and the ledger $L$ satisfies
 
-$$\frac{v(L)}{\min_\pi v(\pi)}\ \le\ \frac{\sum_jw_jv_j(L)}{\sum_jw_jv_j^*}\ \le\ \max_j\frac{v_j(L)}{v_j^*}.$$
+$$\frac{v(L)}{\min_\pi v(\pi)}\ \le\ \frac{\sum_jw_jv_j(L)}{\sum_jw_jv_j^\ast}\ \le\ \max_j\frac{v_j(L)}{v_j^\ast}.$$
 
 *Proof.* The rate is linear in the weights, and the minimum of a sum is at least the sum of the minima. A ratio of positive sums is at most the largest ratio of terms. $\square$
 
-Each $v_j^*$ is bounded below by charging a price $\lambda$ for every sample beyond the budget and minimising $E[(\varphi^{-2}-1)a^2+\lambda(X-r)]$. A schedule that keeps the budget pays nothing extra, so every $\lambda$ gives a valid bound. We solve this control problem by value iteration on a grid and keep the best $\lambda$. The rate of the ledger itself comes from its exact stationary law.
+Each $v_j^\ast$ is bounded below by charging a price $\lambda$ for every sample beyond the budget and minimising $E[(\varphi^{-2}-1)a^2+\lambda(X-r)]$. A schedule that keeps the budget pays nothing extra, so every $\lambda$ gives a valid bound. We solve this control problem by value iteration on a grid and keep the best $\lambda$. The rate of the ledger itself comes from its exact stationary law.
 
 At one in six and half floor the last ratio peaks at persistence 0.93, where the error of the ledger is 8.0 percent above the bound. So for any correlation that is a mixture of decays, no schedule improves on its error by more than that, however long its memory. At a quarter and three quarters of the rate the figures are 4.0 and 10.8 percent. At one in three and one in twelve with half floor they are 6.6 and 8.3.
 

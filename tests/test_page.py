@@ -49,3 +49,11 @@ def test_page_advice_matches_the_package():
             k = js(f"console.log(M.bestShare({cut},{pool},{json.dumps(d['shares'])},{json.dumps(d['mse'])},1/6,true))")
             best, total = u.best_floor(cut, pool, d["shares"], d["mse"], 1 / 6)
             assert abs(k - best) <= 0.1 + 1e-9
+
+
+def test_formulas_survive_github_markdown():
+    import re
+    for name in ("README.md", "THEORY.md"):
+        text = (ROOT / name).read_text(encoding="utf8")
+        for f in re.findall(r"\$\$.+?\$\$|\$[^$\n]+\$", text, flags=re.S):
+            assert "*" not in f and "operatorname" not in f, f
