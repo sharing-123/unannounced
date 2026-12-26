@@ -1,48 +1,27 @@
-"""Hourly PM2.5 from the UK automatic network (Open Government Licence v3)."""
-import concurrent.futures as cf, io, tempfile, time, urllib.request, os
+"""Daily mean PM2.5 from the UK automatic network (Open Government Licence v3)."""
+import concurrent.futures as cf, time, urllib.request
 from pathlib import Path
-import pandas as pd, pyreadr
 
-RAW = Path(__file__).resolve().parents[1] / "data" / "raw" / "uk"
-BASE = "https://uk-air.defra.gov.uk/openair/R_data/"
+RAW = Path(__file__).resolve().parents[1] / "data" / "raw" / "uk_daqi"
+URL = "https://uk-air.defra.gov.uk/openair/R_data/annual_DAQI_AURN_{}.rds"
 
 
-def frame(name):
-    for k in range(4):
+def one(year):
+    import pyreadr
+    out = RAW / f"{year}.rds"
+    for k in range(6):
         try:
-            blob = urllib.request.urlopen(urllib.request.Request(BASE + name, headers={"User-Agent": "Mozilla/5.0"}), timeout=60).read()
-            break
-        except urllib.error.HTTPError as e:
-            if e.code == 404: return None
-            time.sleep(3 * (k + 1))
-        except Exception:
-            time.sleep(3 * (k + 1))
-    else:
-        raise RuntimeError(name)
-    fd, tmp = tempfile.mkstemp(suffix=".RData"); os.write(fd, blob); os.close(fd)
-    try: return next(iter(pyreadr.read_r(tmp).values()))
-    finally: os.unlink(tmp)
-
-
-def one(job):
-    code, year = job
-    out = RAW / f"{code}_{year}.csv"
-    if out.exists(): return "have"
-    try: d = frame(f"{code}_{year}.RData")
-    except Exception as e: return f"FAILED {code} {year} {e}"
-    if d is None or "PM2.5" not in d: return "none"
-    t = pd.to_datetime(d["date"]); d = pd.DataFrame({"date": t.dt.floor("D"), "x": d["PM2.5"]}).dropna()
-    g = d.groupby("date").x.agg(["mean", "size"]); g = g[g["size"] >= 18]
-    g["mean"].round(4).to_csv(out); return "got"
+            if not out.exists():
+                req = urllib.request.Request(URL.format(year), headers={"User-Agent": "Mozilla/5.0"})
+                out.write_bytes(urllib.request.urlopen(req, timeout=90).read())
+            return f"{year} rows {len(pyreadr.read_r(str(out))[None])}"
+        except Exception as e:
+            out.unlink(missing_ok=True); err = e; time.sleep(2 * (k + 1))
+    return f"FAILED {year} {err}"
 
 
 if __name__ == "__main__":
     RAW.mkdir(parents=True, exist_ok=True)
-    m = frame("AURN_metadata.RData"); m = m[m.parameter == "PM2.5"]
-    now = pd.Timestamp("2025-12-31")
-    jobs = []
-    for _, r in m.drop_duplicates("site_id").iterrows():
-        a = max(pd.Timestamp(r.start_date).year, 2009); e = pd.to_datetime(r.end_date, errors="coerce"); b = min((now if pd.isna(e) else e).year, 2025)
-        jobs += [(r.site_id, y) for y in range(a, b + 1)]
-    with cf.ThreadPoolExecutor(8) as ex: res = list(ex.map(one, jobs))
-    print(len(jobs), pd.Series([r.split()[0] for r in res]).value_counts().to_dict(), [r for r in res if r.startswith("FAILED")][:5])
+    with cf.ThreadPoolExecutor(4) as ex:
+        for line in ex.map(one, range(2009, 2026)):
+            print(line, flush=True)

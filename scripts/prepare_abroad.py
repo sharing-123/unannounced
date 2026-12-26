@@ -1,15 +1,17 @@
 """Daily site-years for the United Kingdom and Beijing."""
 import io, zipfile
 from pathlib import Path
-import pandas as pd
+import pandas as pd, pyreadr
 from prepare import RAW, pack
 
 
 def uk():
     parts = []
-    for f in sorted((RAW / "uk").glob("*_20*.csv")):
-        parts.append(pd.read_csv(f, parse_dates=["date"], names=["date", "x"], header=0).assign(site=f.stem.rsplit("_", 1)[0]))
-    return pack(pd.concat(parts), "uk")
+    for f in sorted((RAW / "uk_daqi").glob("*.rds")):
+        d = pyreadr.read_r(str(f))[None]
+        d = d[d.pollutant.astype(str).str.lower().isin(["pm2.5", "pm25"])]
+        parts.append(pd.DataFrame({"site": d.code.astype(str), "date": pd.to_datetime(d.Date.astype(str)), "x": d.concentration}))
+    return pack(pd.concat(parts).dropna(), "uk")
 
 
 def beijing():

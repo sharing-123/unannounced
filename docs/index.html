@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unannounced</title>
+<meta name="description" content="An inspection calendar nobody can predict, and what it costs in accuracy.">
+<meta name="theme-color" content="#0c0810">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230c0810'/><rect x='7' y='14' width='4' height='11' fill='%23766a78'/><rect x='14' y='6' width='4' height='19' fill='%23ffa866'/><rect x='21' y='17' width='4' height='8' fill='%23766a78'/></svg>">
+<link rel="preload" href="vendor/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+<header>
+  <a class="mark" href="#top">Unannounced</a>
+  <nav><a href="#play">Play the polluter</a><a href="#decide">Decide</a><a href="#plan">Make a plan</a><a href="https://github.com/sharing-123/unannounced">Code</a></nav>
+</header>
+<p id="key" aria-live="polite"></p>
+<div id="tip" role="status"></div>
+
+<main id="top">
+<section data-scene="ring" class="hero">
+  <div class="copy">
+    <h1>Every sixth day,<br><em>the air is watched.</em></h1>
+    <p>The dates are published a year ahead. Polluters can read them too. This is a schedule that cannot be read, and the measured price of using it.</p>
+    <p class="fine">Scroll. The 365 blocks are one real year of air, and they stay with you to the end.</p>
+  </div>
+</section>
+
+<section data-scene="lanes" class="right">
+  <div class="copy">
+    <h2>Fold the year six days wide and the gap is a street</h2>
+    <p>Many particle monitors in the United States take one filter every sixth day, on a national calendar. In <span data-n="short_year"></span>, <span data-n="short_sites"></span> of <span data-n="all_sites"></span> reporting sites had fewer than 130 days of data.</p>
+    <p>Satellite readings show what follows. Haze over these sites is about 1.6 percent higher on the days nobody samples <a href="#ref-zou">(Zou 2021)</a>.</p>
+  </div>
+</section>
+
+<section data-scene="scatter">
+  <div class="copy">
+    <h2>One coin, one running count</h2>
+    <p>Flip a weighted coin each morning. If it lands, sample. If it does not, sample only when the count has fallen behind.</p>
+    <p>The number of filters is the same as before. The old calendar day turns into a deadline, and a lucky early sample pays for the next one. No day is ever free.</p>
+    <div class="row"><button id="redraw">Draw another year</button><span id="redrawNote" class="fine"></span></div>
+  </div>
+</section>
+
+<section data-scene="balance" class="right">
+  <div class="copy">
+    <h2>Randomness is cheap if you keep the count</h2>
+    <p>Each block now stands at the balance for its day, samples taken minus samples owed. The pale trail is a plain coin with the same budget. It wanders off and never has to come back.</p>
+    <p>For a slowly changing pollutant the error of a schedule is exactly the spread of this balance. Among all schedules that keep the same chance on every day, whatever they remember, none has a smaller spread than the ledger.</p>
+    <p class="eq">v = σ² (φ<sup>−2</sup> − 1) E[a²]</p>
+    <p><a href="https://github.com/sharing-123/unannounced/blob/main/THEORY.md">The proofs take two pages.</a></p>
+  </div>
+</section>
+
+<section data-scene="law" class="wide">
+  <div class="copy">
+    <h2>The theory was fixed on old data, then checked on new</h2>
+    <p>One correlation curve was taken from <span data-n="dev_sy"></span> American site-years ending in 2012. It was locked, and then asked to predict the price of nine schedules in <span data-n="test_sy"></span> site-years it had never seen. Hollow marks are predictions. Solid marks are what the air did.</p>
+    <div id="price"></div>
+    <p id="priceNote" class="fine"></p>
+  </div>
+</section>
+
+<section id="play" data-scene="siege">
+  <div class="copy">
+    <h2>Play the polluter</h2>
+    <p>You have five dirty days to hide in the next sixty. Every morning you see the whole inspection record. Choose when to burn.</p>
+    <div class="seg" role="radiogroup" aria-label="Schedule"><button role="radio" aria-checked="true" data-mode="calendar">Against the calendar</button><button role="radio" aria-checked="false" data-mode="ledger">Against the ledger</button></div>
+    <div id="strip" aria-label="Inspection record"></div>
+    <div class="row"><button id="burn" class="hot">Burn today</button><button id="wait">Wait a day</button><button id="again" class="quiet">Start over</button></div>
+    <p id="verdict" aria-live="polite"></p>
+    <p class="fine">We trained a recurrent network on the same task. On the days it called safest it was sampled <span data-n="net_cal"></span> of the time by the calendar and <span data-n="net_led"></span> by the ledger, whose floor is 8.3 percent.</p>
+  </div>
+</section>
+
+<section id="decide" data-scene="map" class="right">
+  <div class="copy">
+    <h2>When should an agency switch?</h2>
+    <p>Noise shrinks when site-years are pooled. The bias from being predictable does not. Move the two numbers and watch the block that lights up.</p>
+    <label>Cut on a day known to be sampled <output id="cutOut"></output><input id="cut" type="range" min="0" max="18" value="8"></label>
+    <label>Site-years pooled in the decision <output id="poolOut"></output><input id="pool" type="range" min="0" max="18" value="8"></label>
+    <label class="check"><input id="leaked" type="checkbox" checked> The inspection log leaks to the polluter</label>
+    <p id="advice" aria-live="polite"></p>
+    <p class="fine">Taller and warmer blocks call for more chance. Flat blocks keep the calendar. Built on the error measured at US sites from 2013 onward.</p>
+  </div>
+</section>
+
+<section id="plan" data-scene="plan">
+  <div class="copy">
+    <h2>Take a plan with you</h2>
+    <p>This works with no connection once the page has loaded. Keep the dates private, publish the seal today, and open it at the end of the year so that anyone can check nothing was moved.</p>
+    <div class="grid">
+      <label>First day <input id="pStart" type="date"></label>
+      <label>Days <input id="pDays" type="number" min="30" max="1100" value="365"></label>
+      <label>One sample every <select id="pEvery"><option>2</option><option>3</option><option selected>6</option><option>12</option></select></label>
+      <label>Floor <select id="pFloor"><option value="0.25">quarter</option><option value="0.5" selected>half</option><option value="0.75">three quarters</option></select></label>
+    </div>
+    <div class="row"><button id="make" class="hot">Draw the plan</button><button id="csv" disabled>Dates as CSV</button><button id="ics" disabled>Calendar file</button></div>
+    <p id="planOut" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="end">
+  <div class="copy">
+    <h2>What this does not show</h2>
+    <p>No agency has run this schedule. The cost in accuracy is measured on real air, while the polluter is a model. If the log leaks, the ledger removes about half of the bias and not all of it. For one site and one year, with little gaming, the calendar is still the more accurate choice.</p>
+    <p>A sealed plan needs somebody who can be trusted to hold it, and field crews need short notice. Neither cost is counted here.</p>
+    <p class="refs"><span id="ref-zou">Zou E Y. Unwatched pollution. American Economic Review 2021, 111(7), 2101 to 2126.</span> <span>Varas F, Marinovic I, Skrzypacz A. Random inspections and periodic reviews. Review of Economic Studies 2020, 87(6), 2893 to 2937.</span> <span>Data from the US EPA Air Quality System, Defra UK-AIR under the Open Government Licence v3.0, and UCI dataset 501 under CC BY 4.0.</span></p>
+  </div>
+</section>
+</main>
+<script type="module" src="page.js"></script>
+</body>
+</html>
