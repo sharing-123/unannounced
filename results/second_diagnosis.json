@@ -1,0 +1,74 @@
+[
+ {
+  "network": "us",
+  "pollutant": "pm10",
+  "borrowed": [
+   "coin",
+   -12.612726748991477
+  ],
+  "own": [
+   "cap 0.75",
+   -0.714872383585563
+  ]
+ },
+ {
+  "network": "us",
+  "pollutant": "no2",
+  "borrowed": [
+   "coin",
+   3.550835009257969
+  ],
+  "own": [
+   "coin",
+   1.0879055533132842
+  ]
+ },
+ {
+  "network": "us",
+  "pollutant": "ozone",
+  "borrowed": [
+   "cap 0.25",
+   8.472041048993152
+  ],
+  "own": [
+   "coin",
+   0.7535761943520791
+  ]
+ },
+ {
+  "network": "uk",
+  "pollutant": "pm10",
+  "borrowed": [
+   "cap 0.25",
+   13.722750745105493
+  ],
+  "own": [
+   "cap 0.75",
+   1.137731352693394
+  ]
+ },
+ {
+  "network": "uk",
+  "pollutant": "no2",
+  "borrowed": [
+   "cap 0.25",
+   13.028644756496766
+  ],
+  "own": [
+   "ledger 0.75",
+   -1.3981496594344445
+  ]
+ },
+ {
+  "network": "uk",
+  "pollutant": "ozone",
+  "borrowed": [
+   "cap 0.75",
+   -14.987558814549596
+  ],
+  "own": [
+   "coin",
+   0.734668608016853
+  ]
+ }
+]

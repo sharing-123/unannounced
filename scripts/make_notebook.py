@@ -57,6 +57,15 @@ for j, (r, c) in enumerate(zip([r for r in t["transported"] if r["every"] == 6],
     y = np.arange(8) + (j - 1) * .22; v = [r["rows"][k] for k in order]
     ax.hlines(y, [q["lo"] for q in v], [q["hi"] for q in v], color=c, alpha=.5); ax.scatter([q["ratio"] for q in v], y, color=c, s=26, label=r["label"]); ax.scatter([q["pred_ratio"] for q in v], y, facecolors="none", edgecolors=c, s=70)
 ax.set_yticks(range(8), order); ax.invert_yaxis(); ax.axvline(1, color=ASH, lw=.8); ax.set_xlabel("error relative to the calendar"); ax.set_title("Hollow, predicted. Solid, observed."); ax.legend(frameon=False, labelcolor=BONE); plt.show()''')
+md("## The second locked test\n\nAfter the misses each network got its own curve, from early years. These are six later sets that nobody had read. Five of eighteen verdicts failed and they are printed too.")
+py('''!python scripts/second.py test
+s = json.load(open("results/second.json")); fig, ax = plt.subplots(figsize=(12, 3.8))
+for i, r in enumerate(s):
+    v = r["rows"]["ledger 0.5"]; w = r["rows"]["coin"]
+    for q, c in ((v, EMBER), (w, ICE)):
+        ax.hlines(i, *q["ci"], color=c, lw=3, alpha=.6); ax.scatter(q["ratio"], i, color=c, s=40, zorder=3); ax.scatter(q["predicted"], i, facecolors="none", edgecolors=c, s=80, zorder=3)
+ax.set_yticks(range(6), [r["network"].upper() + " " + r["pollutant"] for r in s]); ax.invert_yaxis(); ax.axvline(1, color=ASH, lw=.8)
+ax.set(xlabel="error relative to the calendar", title="Amber, ledger at half floor. Blue, plain coin. Hollow, predicted."); plt.show()''')
 md("## Many sites on one calendar\n\nThis was found after the locked test. When all sites go out on the same day they share the same mistake.")
 py('''p = json.load(open("results/pooling.json")); names = ["1", "2 to 4", "5 to 9", "10 to 19", "20 or more"]
 fig, ax = plt.subplots(figsize=(12, 4))

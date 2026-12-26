@@ -13,6 +13,23 @@ Of thirteen verdicts written in advance, ten held. The two misses in Beijing and
 
 Beijing has three independent years because its stations move together, with a median correlation of 0.96. Its pollution also forgets faster. Correlation at two days is 0.20 there and 0.36 in the development data. Feeding Beijing's own curve to the same formula gives 1.661 against 1.675 observed. The formula held and the borrowed curve did not.
 
+### The second test
+
+After the misses we changed the method and locked a second protocol. Each network now estimates its own curve from early years and picks the largest floor with a predicted price of at most 1.20. The test covers 13,307 later site-years and 4.77 million days of PM10, NO2 and ozone, none of them read before.
+
+| Later years | Site-years | Half floor predicted | Observed | Worst miss | Error against a coin | Price at the chosen floor |
+|---|---|---|---|---|---|---|
+| United States, PM10 | 2,985 | 1.032 | 1.100 | 12.6% | 0.84 to 0.87 | 1.24 |
+| United States, NO2 | 2,488 | 1.171 | 1.142 | 3.6% | 0.78 to 0.80 | 1.16 |
+| United States, ozone | 5,633 | 1.177 | 1.116 | 8.5% | 0.70 to 0.71 | 1.14 |
+| United Kingdom, PM10 | 529 | 1.379 | 1.271 | 13.7% | 0.81 to 0.82 | 1.12 |
+| United Kingdom, NO2 | 1,095 | 1.191 | 1.084 | 13.0% | 0.84 to 0.86 | 1.09 |
+| United Kingdom, ozone | 577 | 1.123 | 1.269 | 15.0% | 0.71 to 0.72 | 1.35 |
+
+Thirteen of eighteen verdicts held. The ledger beat the coin in all six sets. The chosen floor stayed within its 25 percent limit in five and reached 1.35 for British ozone. The predicted price was within 10 percent for all eight schedules in only two sets, and the worst miss was 15.0 percent. The two tests are kept apart and neither replaces the other.
+
+Afterwards we asked whether the formula or the curve had failed. With the curve of the test years themselves the formula is within 1.4 percent for every schedule in every set. That check uses the same data twice, so it confirms the formula and the code and says nothing about forecasting. What moves is the pollution, and a price should be read as good to about 15 percent.
+
 ## 8. Many sites on one calendar
 
 This analysis was not planned. American sites on the one in six schedule share their dates. Between 83 and 93 percent of their filters fall on the same day of the cycle. A day that is unusually clean is clean across a state, so the errors do not cancel.
