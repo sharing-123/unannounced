@@ -1,0 +1,18 @@
+{
+ "uk": {
+  "years": 14,
+  "median_sites": 32.0,
+  "shared_pct": 4.262509608037593,
+  "ledger_pct": 1.3156928498062788,
+  "ratio": 0.30866624847609603,
+  "years_better": 14
+ },
+ "beijing": {
+  "years": 3,
+  "median_sites": 12.0,
+  "shared_pct": 4.849295515394649,
+  "ledger_pct": 2.5761988300048317,
+  "ratio": 0.531252183296809,
+  "years_better": 3
+ }
+}

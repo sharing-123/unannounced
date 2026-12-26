@@ -15,8 +15,8 @@ def test_ledger_reaches_the_exact_optimum(every, share):
     # The balance is counted from the owed line, one step after the decision.
     centre = p @ a + np.linspace(-1.5, 1.5, 25)
     best, _, _ = u.optimal_ledger_dp(every, floor, centres=centre)
-    assert best >= var - 1e-6
-    assert best <= var + 2e-3
+    assert best >= var - 1e-5
+    assert best <= var + 1e-5
 
 
 @pytest.mark.parametrize("every", (3, 6))

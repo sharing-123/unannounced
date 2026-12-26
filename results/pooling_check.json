@@ -1,0 +1,25 @@
+{
+ "recheck": {
+  "shared": 4.978090022980995,
+  "ledger": 2.15816038350609
+ },
+ "state_years": 57,
+ "common_day": {
+  "2005": {
+   "monitors": 262,
+   "on_common_day": 0.9091523590644855
+  },
+  "2013": {
+   "monitors": 173,
+   "on_common_day": 0.9313884935962594
+  },
+  "2019": {
+   "monitors": 231,
+   "on_common_day": 0.8257416841474379
+  },
+  "2024": {
+   "monitors": 158,
+   "on_common_day": 0.831973539140022
+  }
+ }
+}

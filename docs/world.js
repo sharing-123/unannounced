@@ -36,14 +36,14 @@ export function createWorld(canvas, data, still) {
   key.position.set(18, 34, 16); key.castShadow = true
   key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.radius = 5
   scene.add(key, key.target)
-  const rim = new THREE.DirectionalLight('#8f9be0', 0.9); rim.position.set(-20, 12, -24); scene.add(rim)
+  const rim = new THREE.DirectionalLight('#a39be0', 0.55); rim.position.set(-14, 30, -20); scene.add(rim)
 
   // Each block carries its own glow, so a sampled day lights itself.
   const box = new THREE.BoxGeometry(1, 1, 1, 1, 1, 1); box.translate(0, 0.5, 0)
   const glow = new THREE.InstancedBufferAttribute(new Float32Array(N), 1).setUsage(THREE.DynamicDrawUsage)
   box.setAttribute('glow', glow)
   const material = flip => {
-    const m = new THREE.MeshPhysicalMaterial({ roughness: 0.3, metalness: 0.12, clearcoat: 1, clearcoatRoughness: 0.18, side: flip ? THREE.BackSide : THREE.FrontSide, transparent: flip, opacity: flip ? 0.34 : 1 })
+    const m = new THREE.MeshPhysicalMaterial({ roughness: 0.3, metalness: 0.12, clearcoat: 1, clearcoatRoughness: 0.18, side: flip ? THREE.BackSide : THREE.FrontSide, transparent: flip, opacity: flip ? 0.6 : 1 })
     m.onBeforeCompile = s => {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float glow;varying float vGlow;varying float vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow=glow;vUp=position.y;')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow;varying float vUp;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor*vGlow*(0.25+0.95*vUp*vUp);${flip ? 'diffuseColor.a*=smoothstep(1.0,0.0,vUp);' : ''}`)
@@ -58,7 +58,7 @@ export function createWorld(canvas, data, still) {
   blocks.setColorAt(0, C.stone); mirror.instanceColor = blocks.instanceColor
   scene.add(mirror, blocks)
 
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(90, 72), new THREE.MeshPhysicalMaterial({ color: '#120c17', roughness: 0.42, metalness: 0.3, transparent: true, opacity: 0.86 }))
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(90, 72), new THREE.MeshPhysicalMaterial({ color: '#0f0a14', roughness: 0.92, metalness: 0, specularIntensity: 0.12, transparent: true, opacity: 0.74 }))
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; floor.renderOrder = 2; scene.add(floor)
 
   // Haze. One grain for every reading in the archive would be millions, so this is mood and says so nowhere else.
@@ -71,6 +71,9 @@ export function createWorld(canvas, data, still) {
   const pmv = data.year.x, top = Math.max(...pmv)
   const h = i => 0.35 + 4.6 * Math.sqrt(pmv[i] / top)
   let seed = 11, drawn = ledger(N, 6, 1 / 12, rng(seed)), rival = coin(N, 1 / 6, rng(5))
+  let own = false, herd = null
+  const flockDraw = () => { herd = Array.from({ length: 13 }, (_, k) => ledger(28, 6, 1 / 12, rng(900 + k)).hits) }
+  flockDraw()
   let planHits = null, chosen = { cut: 1.6, pooled: 8, leaked: true }, siege = null
   const cal = calendar(N, 6)
   const out = { x: 0, y: 0, z: 0, w: 0.2, d: 0.2, h: 1, turn: 0, c: new THREE.Color(), g: 0 }
@@ -97,11 +100,17 @@ export function createWorld(canvas, data, still) {
     scatter: i => fold(i, drawn.hits[i], C.stone),
     balance: i => {
       const y = drawn.balance[i]
-      set((i / N - 0.5) * 25, 0, 0, 0.055, 1.1, 0.5 + 0.9 * (y + 1 / 6), 0, drawn.hits[i] ? C.ember : C.stone, drawn.hits[i] ? 1.2 : 0)
+      set((i / N - 0.5) * 25, 0, 0, 0.055, 1.1, 0.5 + 1.25 * (y + 1 / 6), 0, drawn.hits[i] ? C.ember : C.stone, drawn.hits[i] ? 1.2 : 0)
     },
     law: i => {
       const [b, k] = lawAt[i], cols = 5
-      set((b - law.length / 2) * 1.02, Math.floor(k / cols) * 0.42, (k % cols - 2) * 0.46, 0.86, 0.4, 0.37, 0, b === 0 ? C.ember : C.stone, b === 0 ? 0.9 : 0)
+      set((b - law.length / 2) * 1.02, Math.floor(k / cols) * 0.42, (k % cols - 2) * 0.46, 0.86, 0.4, 0.37, 0, warm.copy(C.ember).lerp(C.blood, clamp((b - 2) / 11, 0, 1)), 0.22)
+    },
+    flock: i => {
+      const site = Math.floor(i / 28), day = i % 28
+      if (site > 12) return set(0, -2, 0, 0.01, 0.01, 0.01, 0, C.dim, 0)
+      const lit = own ? herd[site][day] : (day + 3) % 6 === 0
+      set((day - 13.5) * 0.72, 0, (site - 6) * 1.12, 0.42, 0.72, lit ? 1.9 : 0.4, 0, lit ? C.ember : C.stone, lit ? 1.3 : 0)
     },
     siege: i => {
       if (!siege) return fold(i, false, C.dim)
@@ -120,20 +129,21 @@ export function createWorld(canvas, data, still) {
     plan: i => ring(i, planHits ? planHits[i % planHits.length] : drawn.hits[i]),
   }
   const shots = {
-    ring: { p: [0, 15, 27], t: [0, -1.5, 0], side: 0.16, key: 'Each block is one day at ' + data.year.name + '. Height is fine particle pollution. Lit blocks are the days a one in six calendar would sample.' },
-    lanes: { p: [5, 17, 30], t: [0, 0, 1], side: -0.2, key: 'The same year folded into rows of six days. One lane is watched and five are not.' },
-    scatter: { p: [-7, 18, 28], t: [0, 0, 1], side: 0.2, key: 'The same year under the ledger at half floor. Watched days fall in every lane.' },
-    balance: { p: [-5, 7, 27], t: [0, 2.4, 0], side: -0.2, key: 'Left to right is one year. Height is the balance in samples. Pale line, a plain coin.' },
-    law: { p: [-4, 7, 25], t: [0, 2, 0], side: 0.24, key: 'How 365 days of the ledger divide by size of surplus. Each step to the right is one third of a sample ahead.' },
+    ring: { p: [0, 19, 35], t: [0, -0.6, 0], side: 0.262, key: 'Each block is one day at ' + data.year.name + '. Height is fine particle pollution. Lit blocks are the days a one in six calendar would sample.' },
+    lanes: { p: [9, 19, 33], t: [0, 0, 2], side: -0.17, key: 'The same year folded into rows of six days. One lane is watched and five are not.' },
+    scatter: { p: [-9, 19, 33], t: [0, 0, 2], side: 0.17, key: 'The same year under the ledger at half floor. Watched days fall in every lane.' },
+    balance: { p: [-13, 9, 31], t: [0, 2.4, 0], side: -0.215, key: 'Left to right is one year. Height is the balance in samples. Pale line, a plain coin.' },
+    law: { p: [-6, 8, 30], t: [0, 2.6, 0], side: 0.285, key: 'How 365 days of the ledger divide by size of surplus. Each step to the right is one third of a sample ahead.' },
+    flock: { p: [-13, 19, 30], t: [0, 0, 0], side: -0.265, key: 'Thirteen sites from front to back, twenty eight days from left to right. Lit blocks are samples.' },
     siege: { p: [-3, 14, 19], t: [0, 0, 0], side: 0.2, key: 'Sixty mornings. Lit days were sampled. Red days were dirty.' },
-    map: { p: [-13, 17, 24], t: [0, 0.6, 0], side: -0.2, key: 'Left to right, more site-years pooled. Front to back, a stronger reaction. Height is the best floor.' },
-    plan: { p: [0, 24, 21], t: [0, 0, 0], side: 0.18, key: 'Your plan on the ring. Before you draw one it shows an example.' },
+    map: { p: [-15, 19, 27], t: [0, 0.6, 0], side: -0.215, key: 'Left to right, more site-years pooled. Front to back, a stronger reaction. Height is the best floor.' },
+    plan: { p: [0, 31, 28], t: [0, 0, 0], side: 0.25, key: 'Your plan on the ring. Before you draw one it shows an example.' },
   }
 
   const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#9fb2e6', transparent: true, opacity: 0 }))
   const zero = new THREE.Mesh(new THREE.BoxGeometry(25.4, 0.015, 0.015), new THREE.MeshBasicMaterial({ color: '#f1e7e1', transparent: true, opacity: 0 }))
-  zero.position.set(0, 0.65, 0.62); scene.add(trail, zero)
-  const drawTrail = () => trail.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(rival.balance.flatMap((b, i) => [(i / N - 0.5) * 25, Math.max(0.05, 0.5 + 0.9 * (b + 1 / 6)), 0.62])), 3))
+  zero.position.set(0, 0.71, 0.62); scene.add(trail, zero)
+  const drawTrail = () => trail.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(rival.balance.flatMap((b, i) => [(i / N - 0.5) * 25, Math.max(0.05, 0.5 + 1.25 * (b + 1 / 6)), 0.62])), 3))
   drawTrail()
 
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }))
@@ -188,11 +198,11 @@ export function createWorld(canvas, data, still) {
     if (!still) spin += dt * 0.045 * ringy
     const turn = spin * ringy
     cam.fromArray(A.p).lerp(P.fromArray(B.p), m); look.fromArray(A.t).lerp(S.fromArray(B.t), m)
-    const wide = narrow ? clamp(1.25 / camera.aspect, 1, 2) : clamp(1.5 / camera.aspect, 1, 1.5)
+    const wide = narrow ? clamp(0.8 / camera.aspect, 1, 2) : clamp(1.5 / camera.aspect, 1, 1.5) * clamp(1330 / W, 1, 1.35)
     cam.sub(look).multiplyScalar(wide).applyAxisAngle(up, turn + (still ? 0 : pt.x * 0.1)); cam.y += still ? 0 : -pt.y * 0.8; cam.add(look)
     camera.position.copy(cam); camera.lookAt(look)
     const side = A.side + (B.side - A.side) * m
-    camera.setViewOffset(W, H, narrow ? 0 : -side * W, narrow ? H * 0.2 : 0, W, H)
+    camera.setViewOffset(W, H, narrow ? 0 : -side * W, narrow ? H * 0.24 : 0, W, H)
     const bal = (from === 'balance' ? 1 - m : 0) + (to === 'balance' && from !== to ? m : 0)
     trail.material.opacity = 0.75 * bal ** 2; zero.material.opacity = 0.3 * bal ** 2; trail.visible = zero.visible = bal > 0.01
     if (!still) haze.rotation.y = time * 0.006
@@ -210,9 +220,9 @@ export function createWorld(canvas, data, still) {
   }
 
   return {
-    frame, pick, pointer: pt, key: s => shots[s].key,
+    frame, pick, pointer: pt, key: s => shots[s].key, left: s => shots[s].side < 0,
     redraw() { drawn = ledger(N, 6, 1 / 12, rng(++seed)); rival = coin(N, 1 / 6, rng(seed + 400)); drawTrail(); return drawn },
     drawn: () => drawn, choose(c) { chosen = { ...chosen, ...c }; if ('leaked' in c) remap() }, share: i => i < 361 ? { cut: CUTS[Math.floor(i / 19)], pooled: POOLS[i % 19], share: mapShares[Math.floor(i / 19)][i % 19] } : null,
-    setPlan(hits) { planHits = hits }, setSiege(s) { siege = s },
+    setPlan(hits) { planHits = hits }, setSiege(s) { siege = s }, setOwn(v) { own = v },
   }
 }

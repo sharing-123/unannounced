@@ -35,8 +35,24 @@ try {
     })
   })
   data.tests.forEach((t, i) => { s += `<circle cx="${[4, 236, 392][i]}" cy="12" r="4" fill="${hue[i]}"/><text class="n" x="${[14, 246, 402][i]}" y="16">${t.short}</text>` })
-  $('#price').innerHTML = `<svg viewBox="0 0 ${W} ${78 + 8 * step}" role="img" aria-label="Predicted and observed price of eight schedules in three test sets">${s}<text x="${x1}" y="${78 + 8 * step + 6}" text-anchor="end">Error relative to the published calendar</text></svg>`
+  $('#price').innerHTML = `<svg viewBox="0 0 ${W} ${96 + 8 * step}" role="img" aria-label="Predicted and observed price of eight schedules in three test sets">${s}<text x="${x1}" y="${90 + 8 * step}" text-anchor="end">Error relative to the published calendar</text></svg>`
   $('#priceNote').textContent = data.n.price_note
+}
+
+// State means, one calendar against separate ledgers.
+{
+  const rows = [['1-1', '1 site'], ['2-4', '2 to 4'], ['5-9', '5 to 9'], ['10-19', '10 to 19'], ['20-200', '20 or more']], X = v => 110 + v * 78
+  const top = Math.max(...rows.map(([k]) => data.pool[k]['shared calendar'].rmse_pct))
+  let s = ''
+  rows.forEach(([k, label], j) => {
+    const y = 20 + j * 34, a = data.pool[k]['shared calendar'].rmse_pct, b = data.pool[k]['ledger 0.5'].rmse_pct
+    s += `<text class="n" x="0" y="${y + 5}">${label}</text><line x1="${X(a)}" x2="${X(b)}" y1="${y}" y2="${y}" stroke="${b < a ? '#ffa866' : '#c4384a'}" stroke-width="3" stroke-opacity=".55"/><circle cx="${X(a)}" cy="${y}" r="6" fill="#b9abb4"/><circle cx="${X(b)}" cy="${y}" r="6" fill="#ffa866"/><text x="${X(a) + (a > b ? 13 : -13)}" y="${y + 5}" text-anchor="${a > b ? 'start' : 'end'}">${a.toFixed(1)}</text><text class="n" x="${X(b) + (a > b ? -13 : 13)}" y="${y + 5}" text-anchor="${a > b ? 'end' : 'start'}">${b.toFixed(1)}</text>`
+  })
+  $('#flock').innerHTML = `<svg viewBox="0 0 ${X(top) + 60} 180" role="img" aria-label="Error of the state mean by number of sites">${s}</svg><p class="fine">Error of the state mean in percent, by number of sites. Grey, one calendar. Amber, own ledgers at half floor.</p>`
+  for (const b of document.querySelectorAll('[data-flock]')) b.onclick = () => {
+    for (const o of document.querySelectorAll('[data-flock]')) o.setAttribute('aria-checked', o === b)
+    world?.setOwn(b.dataset.flock === 'own')
+  }
 }
 
 $('#redraw').onclick = () => {
@@ -132,7 +148,7 @@ if (world) {
   }
   const say = (from, to, mix) => {
     const k = mix > 0.5 ? to : from
-    if (k !== shown) { shown = k; $('#key').textContent = world.key(k) }
+    if (k !== shown) { shown = k; $('#key').textContent = world.key(k); $('#key').classList.toggle('left', world.left(k)) }
     const i = world.pointer.live ? world.pick() : -1, tip = $('#tip')
     let text = ''
     if (i >= 0 && mix < 0.05) {

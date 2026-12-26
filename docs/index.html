@@ -24,7 +24,7 @@
 <section data-scene="ring" class="hero">
   <div class="copy">
     <h1>Every sixth day,<br><em>the air is watched.</em></h1>
-    <p>The dates are published a year ahead. Polluters can read them too. This is a schedule that cannot be read, and the measured price of using it.</p>
+    <p>The dates are published a year ahead. Polluters can read them too. Here is a schedule that cannot be read, built on a proof and tested on <span data-n="days_m"></span> days of real air.</p>
     <p class="fine">Scroll. The 365 blocks are one real year of air, and they stay with you to the end.</p>
   </div>
 </section>
@@ -32,7 +32,7 @@
 <section data-scene="lanes" class="right">
   <div class="copy">
     <h2>Fold the year six days wide and the gap is a street</h2>
-    <p>Many particle monitors in the United States take one filter every sixth day, on a national calendar. In <span data-n="short_year"></span>, <span data-n="short_sites"></span> of <span data-n="all_sites"></span> reporting sites had fewer than 130 days of data.</p>
+    <p>Many particle monitors in the United States take one filter every third or sixth day, on a national calendar. In <span data-n="short_year"></span>, <span data-n="short_sites"></span> of <span data-n="all_sites"></span> reporting sites had fewer than 130 days of data.</p>
     <p>Satellite readings show what follows. Haze over these sites is about 1.6 percent higher on the days nobody samples <a href="#ref-zou">(Zou 2021)</a>.</p>
   </div>
 </section>
@@ -65,6 +65,17 @@
   </div>
 </section>
 
+<section data-scene="flock" class="right wide">
+  <div class="copy">
+    <h2>On one calendar, every site makes the same mistake</h2>
+    <p>The national calendar sends all sites out on the same day. If that day is unusually clean, it is clean for all of them, and averaging cannot repair it.</p>
+    <p>Give each site its own ledger and the errors cancel. For a state with ten to nineteen monitors, the error of its annual mean falls from <span data-n="flock_cal"></span> to <span data-n="flock_led"></span>. The number of filters does not change, and no polluter is assumed.</p>
+    <div id="flock"></div>
+    <div class="seg" role="radiogroup" aria-label="Sampling days in the scene"><button role="radio" aria-checked="true" data-flock="shared">One calendar</button><button role="radio" aria-checked="false" data-flock="own">Own ledgers</button></div>
+    <p class="fine">This comparison was added after the locked test. Shifting the calendar from site to site recovers slightly more accuracy, and every site then has a dates list that can be read.</p>
+  </div>
+</section>
+
 <section id="play" data-scene="siege">
   <div class="copy">
     <h2>Play the polluter</h2>
@@ -85,7 +96,7 @@
     <label>Site-years pooled in the decision <output id="poolOut"></output><input id="pool" type="range" min="0" max="18" value="8"></label>
     <label class="check"><input id="leaked" type="checkbox" checked> The inspection log leaks to the polluter</label>
     <p id="advice" aria-live="polite"></p>
-    <p class="fine">Taller and warmer blocks call for more chance. Flat blocks keep the calendar. Built on the error measured at US sites from 2013 onward.</p>
+    <p class="fine">Taller and warmer blocks call for more chance. Flat blocks keep the calendar. Built on the error measured at US sites from 2013 onward, against a calendar already shifted between sites, which is the harder rival.</p>
   </div>
 </section>
 
@@ -107,7 +118,7 @@
 <section class="end">
   <div class="copy">
     <h2>What this does not show</h2>
-    <p>No agency has run this schedule. The cost in accuracy is measured on real air, while the polluter is a model. If the log leaks, the ledger removes about half of the bias and not all of it. For one site and one year, with little gaming, the calendar is still the more accurate choice.</p>
+    <p>No agency has run this schedule. The cost in accuracy is measured on real air, while the polluter is a model. If the log leaks, the ledger removes about half of the bias and not all of it. For one site on its own, with little gaming, the calendar is still the more accurate choice.</p>
     <p>A sealed plan needs somebody who can be trusted to hold it, and field crews need short notice. Neither cost is counted here.</p>
     <p class="refs"><span id="ref-zou">Zou E Y. Unwatched pollution. American Economic Review 2021, 111(7), 2101 to 2126.</span> <span>Varas F, Marinovic I, Skrzypacz A. Random inspections and periodic reviews. Review of Economic Studies 2020, 87(6), 2893 to 2937.</span> <span>Data from the US EPA Air Quality System, Defra UK-AIR under the Open Government Licence v3.0, and UCI dataset 501 under CC BY 4.0.</span></p>
   </div>

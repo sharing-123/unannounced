@@ -1,6 +1,9 @@
-data/
+data/raw/
+data/tmp/
+data/*.log
+!data/prep.log
 __pycache__/
 *.pyc
 .pytest_cache/
 dist/
-node_modules/
+SUBMISSION.md
