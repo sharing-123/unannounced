@@ -27,3 +27,7 @@ Relative error of the annual mean, pooled as a root mean square over site-years.
 - P5. A recurrent network trained to forecast inspections cannot push the inspection rate on the days it calls safest below the floor by more than sampling noise.
 
 Failures will be reported next to the successes.
+
+## Corrections after locking
+
+The starting age of the coin with a cap was not randomised, which left its phase shared between draws when the floor is zero. The locked runs use positive floors and 400 days of burn in. The start is now random. This was found by a unit test before any test set was read.

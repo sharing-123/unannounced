@@ -83,7 +83,7 @@ def coin_with_cap(days, rate, floor, n=1, rng=None, burn=400):
     _check(rate, floor)
     rng = np.random.default_rng(rng)
     k, p = _cap(rate, floor)
-    age, extra = np.zeros(n, int), rng.random(n) < p
+    age, extra = rng.integers(0, max(k, 1), n), rng.random(n) < p
     out = np.empty((n, days), bool)
     for t in range(-burn, days):
         age += 1
@@ -136,7 +136,32 @@ def leaky_threshold(rate, floor, leak, rng=0, n=4000, days=1500):
     return (lo + hi) / 2
 
 
-def optimal_ledger_dp(every, floor, span=60, horizon=4000):
+def ledger_balance_law(every, floor, size=4000):
+    """Exact stationary law of the balance for a rate of 1/every.
+
+    Returns balances in samples and their probabilities. The chain steps down
+    by one unit of 1/every on a day without a sample and up by every-1 units
+    otherwise. The top state is reflected, which only matters near floor = rate.
+    """
+    q = every
+    zero = q - 1                # index of balance zero, the highest forced state
+    up = np.where(np.arange(size) <= zero, 1.0, floor)
+    down = 1 - up
+    from scipy.sparse import coo_matrix, identity
+    from scipy.sparse.linalg import spsolve
+
+    n = min(size, 60 * q if floor < 0.9 / q else size)
+    i = np.arange(n)
+    rows = np.concatenate([np.minimum(i + q - 1, n - 1), np.maximum(i - 1, 0)])
+    T = coo_matrix((np.concatenate([up[:n], down[:n]]), (rows, np.concatenate([i, i]))), (n, n)).tolil()
+    A = (T - identity(n)).tolil()
+    A[-1, :] = 1.0
+    b = np.zeros(n); b[-1] = 1.0
+    law = spsolve(A.tocsc(), b)
+    return (i - q + 1) / q, law
+
+
+def optimal_ledger_dp(every, floor, span=60, horizon=4000, centres=None):
     """Exact long run optimum over every policy that respects the floor.
 
     State is the pair (day within the cycle, samples taken minus cycles
@@ -145,7 +170,7 @@ def optimal_ledger_dp(every, floor, span=60, horizon=4000):
     """
     counts = np.arange(-6, span)
     best = None
-    for centre in np.linspace(-1.0, span / 6, 121):
+    for centre in np.linspace(-1.0, span / 6, 121) if centres is None else centres:
         cost, forced = _solve(every, floor, counts, centre, horizon)
         if best is None or cost < best[0]:
             best = (cost, forced, centre)
@@ -219,3 +244,34 @@ def commit(plan, secret):
 
 def verify(plan, secret, seal):
     return commit(plan, secret) == seal
+
+
+# What a leak costs. A polluter who knows the log cuts emissions by ``cut`` on
+# days that are certain to be sampled and carries on as usual otherwise.
+
+def certain_days(rate, floor):
+    """Share of days on which the ledger or the capped coin samples for sure."""
+    _check(rate, floor)
+    return (rate - floor) / (1 - floor)
+
+
+def leak_bias(cut, rate, floor):
+    """Understatement of the mean, in the units of ``cut``, when the log leaks.
+
+    The calendar is the case floor = 0 and gives cut * (1 - rate).
+    """
+    c = certain_days(rate, floor)
+    return cut * (c / rate - c)
+
+
+def best_floor(cut, pooled, shares, mse, rate, leaked=True):
+    """Floor share that minimises noise / pooled + bias**2 on a grid of shares.
+
+    ``mse`` is the squared error of one site-year for each share. Pooling
+    averages the noise away and leaves the bias alone.
+    """
+    shares, mse = np.asarray(shares, float), np.asarray(mse, float)
+    bias = np.array([leak_bias(cut, rate, s * rate) if leaked or s == 0 else 0.0 for s in shares])
+    total = mse / pooled + bias**2
+    k = int(np.argmin(total))
+    return shares[k], total
