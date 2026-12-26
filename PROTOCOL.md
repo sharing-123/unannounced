@@ -33,3 +33,5 @@ Failures will be reported next to the successes.
 The starting age of the coin with a cap was not randomised, which left its phase shared between draws when the floor is zero. The locked runs use positive floors and 400 days of burn in. The start is now random. This was found by a unit test before any test set was read.
 
 The hourly UK files, one per station and year, were arriving too slowly to finish. They were replaced by the network's own annual files of daily means, which come from the same instruments and are rounded to whole ug/m3. The change was made before any UK concentration was analysed. The hourly files that had arrived are used only to check the daily ones.
+
+The annual files begin in 2012, so the UK set covers 2012 to 2025.

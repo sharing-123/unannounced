@@ -23,5 +23,5 @@ def one(year):
 if __name__ == "__main__":
     RAW.mkdir(parents=True, exist_ok=True)
     with cf.ThreadPoolExecutor(4) as ex:
-        for line in ex.map(one, range(2009, 2026)):
+        for line in ex.map(one, range(2012, 2026)):
             print(line, flush=True)
